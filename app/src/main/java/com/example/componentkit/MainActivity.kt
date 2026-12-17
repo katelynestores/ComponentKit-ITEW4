@@ -23,6 +23,4 @@ class MainActivity : ComponentActivity() {
             }
         }
     }
-}git add .
-git commit -m "Part E: showcase screen"
-git push
+}
