@@ -1,70 +1,79 @@
 package com.example.componentkit.ui.components
 
-import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.animation.core.animateFloatAsState
-import androidx.compose.animation.expandVertically
-import androidx.compose.animation.fadeIn
-import androidx.compose.animation.fadeOut
-import androidx.compose.animation.shrinkVertically
+import android.content.res.Configuration
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.ExpandMore
-import androidx.compose.material3.ElevatedCard
-import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.Icon
-import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.rotate
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import com.example.componentkit.ui.theme.AppTheme
 
-@OptIn(ExperimentalMaterial3Api::class)
+@Preview(name = "Light", showBackground = true)
+@Preview(name = "Dark", uiMode = Configuration.UI_MODE_NIGHT_YES, showBackground = true)
+annotation class ThemePreviews
+
+@ThemePreviews
 @Composable
-fun KitCard(
-    title: String,
-    subtitle: String,
-    expanded: Boolean,
-    onExpandedChange: (Boolean) -> Unit,
-    modifier: Modifier = Modifier,
-    trailing: (@Composable () -> Unit)? = null,
-    details: @Composable ColumnScope.() -> Unit
-) {
-    val rotation by animateFloatAsState(if (expanded) 180f else 0f, label = "arrow")
-    ElevatedCard(
-        onClick = { onExpandedChange(!expanded) },
-        shape = MaterialTheme.shapes.large,
-        modifier = modifier.fillMaxWidth()
-    ) {
-        Column(Modifier.padding(16.dp)) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Column(Modifier.weight(1f)) {
-                    Text(title, style = MaterialTheme.typography.titleMedium)
-                    Text(
-                        subtitle,
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
-                }
-                trailing?.invoke()
-                Icon(
-                    Icons.Filled.ExpandMore,
-                    contentDescription = if (expanded) "Collapse" else "Expand",
-                    modifier = Modifier.rotate(rotation)
-                )
+private fun KitButtonPreview() {
+    AppTheme(dynamicColor = false) {
+        Surface {
+            Row(Modifier.padding(16.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                KitButton("Filled", onClick = {})
+                KitButton("Tonal", onClick = {}, style = KitButtonStyle.Tonal)
+                KitButton("Outlined", onClick = {}, style = KitButtonStyle.Outlined)
             }
-            AnimatedVisibility(
-                visible = expanded,
-                enter = expandVertically() + fadeIn(),
-                exit = shrinkVertically() + fadeOut()
-            ) {
-                Column(Modifier.padding(top = 12.dp)) { details() }
+        }
+    }
+}
+
+@ThemePreviews
+@Composable
+private fun KitTextFieldPreview() {
+    AppTheme(dynamicColor = false) {
+        Surface {
+            Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                KitTextField(value = "Juan", onValueChange = {}, label = "Your name")
+                KitTextField(value = "Juan", onValueChange = {}, label = "Your name", errorMessage = "Maximum 20 characters")
+            }
+        }
+    }
+}
+
+@ThemePreviews
+@Composable
+private fun StatusChipPreview() {
+    AppTheme(dynamicColor = false) {
+        Surface {
+            Row(Modifier.padding(16.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                StatusChip(Status.Pending)
+                StatusChip(Status.Active)
+                StatusChip(Status.Done)
+            }
+        }
+    }
+}
+
+@ThemePreviews
+@Composable
+private fun KitCardPreview() {
+    AppTheme(dynamicColor = false) {
+        Surface {
+            Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                KitCard(
+                    title = "Collapsed", subtitle = "Tap to see details",
+                    expanded = false, onExpandedChange = {},
+                    trailing = { StatusChip(Status.Pending) }
+                ) { Text("Details") }
+                KitCard(
+                    title = "Expanded", subtitle = "Tap to hide details",
+                    expanded = true, onExpandedChange = {},
+                    trailing = { StatusChip(Status.Active) }
+                ) { Text("Details") }
             }
         }
     }
